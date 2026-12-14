@@ -120,7 +120,11 @@ async function api(path, body) {
 // ── View transitions ──────────────────────────────────
 function vt(update) {
   if (!document.startViewTransition || RM) { update(); return Promise.resolve(); }
-  return document.startViewTransition(update).finished.catch(() => {});
+  // Zabezpieczenie: gdy przeglądarka nie wyrenderuje klatki, zmiana i tak się wykona
+  let ran = false; const u = () => { if (!ran) { ran = true; update(); } };
+  const t = document.startViewTransition(u);
+  setTimeout(() => { if (!ran) { try { t.skipTransition(); } catch {} u(); } }, 400);
+  return Promise.race([t.finished.catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
 }
 
 // Okładka: zdjęcie albo typograficzny zamiennik, gdy przepis nie ma zdjęcia
@@ -205,7 +209,7 @@ function renderPrzepis(r) {
       </section>
       <section class="sec reveal" style="--d:${d++}">
         <div class="sec-h"><h2>Przebieg</h2><span>${r.steps.length} kroków</span></div>
-        <ol class="flow">${ph.map(p => `<li><div class="ph"><span class="eyebrow">${esc(p.name)}</span></div><ol>${r.steps.slice(p.from, p.from + p.count).map(s => `<li><span>${esc(s.title)}${(s.timers || []).map(t => `<span class="tchip">${ICON.timer}${t.min ? 'min. ' : ''}${fmtDur(t.seconds)}</span>`).join('')}</span></li>`).join('')}</ol></li>`).join('')}</ol>
+        <ol class="flow">${ph.map(p => `<li><div class="ph"><span class="eyebrow">${esc(p.name)}</span></div><ol>${r.steps.slice(p.from, p.from + p.count).map(s => `<li><span>${esc(s.title)}${(s.timers || []).map(t => `<span class="tchip">${ICON.timer}${t.pick ? `${t.pick.min}–${t.pick.max} min` : (t.min ? 'min. ' : '') + fmtDur(t.seconds)}</span>`).join('')}</span></li>`).join('')}</ol></li>`).join('')}</ol>
       </section>
       ${r.secrets.length ? `<section class="sec reveal" style="--d:${d++}"><div class="sec-h"><h2>Sekrety</h2></div><div class="secrets">${r.secrets.map(s => `<div class="secret"><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div>`).join('')}</div></section>` : ''}
       ${r.serving.length ? `<section class="sec reveal" style="--d:${d++}"><div class="sec-h"><h2>Podanie</h2></div><ul class="plain">${r.serving.map(s => `<li><b>${esc(s.name)}</b><span>${esc(s.desc)}</span></li>`).join('')}</ul></section>` : ''}
@@ -395,6 +399,12 @@ function updatePills() {
     if (pz.dataset.l !== pl) { pz.dataset.l = pl; pz.innerHTML = (t.paused != null ? ICON.play : ICON.pause) + `<span>${pl}</span>`; }
     $('[data-a="pause"]', el).hidden = t.done;
   });
+  $$('.tpick').forEach(pk => {
+    const t = timers.find(x => x.key === pk.dataset.key);
+    pk.hidden = !!t;
+    const b = pk.nextElementSibling; if (b && b.classList.contains('pick-run')) b.hidden = !t;
+    const v = $('.tpick-val .roll', pk); if (v && !v._v) roll(v, pad(+v.dataset.v));
+  });
   $$('.tbtn[data-key]').forEach(b => {
     const t = timers.find(x => x.key === b.dataset.key);
     b.classList.toggle('running', !!t);
@@ -417,7 +427,7 @@ $('#dock').addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (btn && btn.dataset.tg) return;
   if (btn && btn.closest('#quick')) {
-    const m = +btn.dataset.min;
+    const m = +$('#quick input').value; LS.set('pick:own', m);
     startTimer({ key: 'own:' + Date.now(), label: `Własny · ${m} min`, ms: m * 60000 / scale() });
     return;
   }
@@ -439,7 +449,25 @@ $('#dock').addEventListener('click', e => {
   saveTimers(); layoutDock();
 });
 $('#dock-scrim').addEventListener('click', () => setDock(false));
-$('#quick').innerHTML = `<span>Nowy timer</span>${[1, 3, 5, 10, 15].map(m => `<button data-min="${m}" aria-label="${m} min">${m}′</button>`).join('')}<button class="q-tg" data-tg="sound"></button>`;
+// Suwak minut: duży kciuk, wypełniony tor, liczba przewija się jak licznik
+function rangeHTML(min, max, val) {
+  return `<input class="range" type="range" min="${min}" max="${max}" step="1" value="${val}" style="--p:${((val - min) / (max - min)) * 100}%" aria-label="Minuty">`;
+}
+function onRange(inp) {
+  const min = +inp.min, max = +inp.max, v = +inp.value;
+  inp.style.setProperty('--p', ((v - min) / (max - min)) * 100 + '%');
+  const pk = inp.closest('.tpick');
+  if (pk) { roll($('.tpick-val .roll', pk), pad(v)); LS.set('pick:' + pk.dataset.key, v); }
+  const q = inp.closest('#quick');
+  if (q) roll($('.q-val .roll', q), pad(v));
+}
+document.addEventListener('input', e => { if (e.target.matches('input.range')) onRange(e.target); });
+{
+  const m = clamp(LS.get('pick:own', 5), 1, 60);
+  $('#quick').innerHTML = `<div class="q-row"><span class="q-lab">Nowy timer</span><span class="q-val"><span class="roll"></span><small>min</small></span><button class="q-tg" data-tg="sound"></button></div>
+    ${rangeHTML(1, 60, m)}<button class="q-go" data-min>Włącz timer</button>`;
+  roll($('#quick .q-val .roll'), pad(m));
+}
 
 // ── Tryb gotowania ────────────────────────────────────
 const ck = { r: null, cur: 0, cards: [], phase: '', state: null, mode: 'prep' };
@@ -482,10 +510,12 @@ function closeCook(finished) {
   if (RM || !target) return done();
   const rc = target.getBoundingClientRect(), W = innerWidth, H = innerHeight;
   inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-  cookEl.animate([
+  const anim = cookEl.animate([
     { clipPath: 'inset(0px 0px 0px 0px round 0px)', backgroundColor: '#15110D' },
     { clipPath: `inset(${rc.top}px ${W - rc.right}px ${H - rc.bottom}px ${rc.left}px round 30px)`, backgroundColor: '#C2410C' }
-  ], { duration: 520, easing: EASE }).finished.then(() => { inner.getAnimations().forEach(a => a.cancel()); done(); });
+  ], { duration: 520, easing: EASE });
+  let closed = false; const fin = () => { if (closed) return; closed = true; cookEl.getAnimations().forEach(a => a.cancel()); inner.getAnimations().forEach(a => a.cancel()); done(); };
+  anim.finished.then(fin); setTimeout(fin, 700);
 }
 
 function renderCook(mode) {
@@ -548,7 +578,16 @@ function stepHTML(s, i, r) {
     ${(s.uses || []).length ? `<ul class="st-uses">${s.uses.map(id => ing(id)).filter(Boolean).map(x => `<li>${x.qty ? `<b>${esc(x.qty)}</b>` : ''}${esc(x.name)}</li>`).join('')}</ul>` : ''}
     ${(s.timers || []).length ? `<div class="st-timers">${s.timers.map((t, k) => {
       const base = (t.min ? 'co najmniej ' : '') + fmtDur(t.seconds);
-      return `<button class="tbtn" data-key="${esc(r.id)}:${i}:${k}" data-sec="${t.seconds}" data-label="${esc(t.label)}" data-min="${t.min ? 1 : ''}" data-more="${t.more || 0}" data-base="${esc(base)}">${ICON.timer}<span class="tl"><b>${esc(t.label)}</b><small>${esc(base)}</small></span><span class="tv roll"></span></button>`;
+      const key = `${r.id}:${i}:${k}`;
+      const pick = t.pick ? (() => {
+        const m = clamp(LS.get('pick:' + key, Math.round(t.seconds / 60)), t.pick.min, t.pick.max);
+        return `<div class="tpick" data-key="${esc(key)}" data-label="${esc(t.label)}">
+          <div class="tpick-top">${ICON.timer}<span class="tl"><b>${esc(t.label)}</b><small>${esc(t.pick.hint || 'ustaw czas')}</small></span><span class="tpick-val"><span class="roll" data-v="${m}"></span><small>min</small></span></div>
+          ${rangeHTML(t.pick.min, t.pick.max, m)}
+          <button class="tpick-go">Włącz timer</button>
+        </div>`;
+      })() : '';
+      return pick + `<button class="tbtn${t.pick ? ' pick-run' : ''}" data-key="${esc(r.id)}:${i}:${k}" data-sec="${t.seconds}" data-label="${esc(t.label)}" data-min="${t.min ? 1 : ''}" data-more="${t.more || 0}" data-base="${esc(base)}">${ICON.timer}<span class="tl"><b>${esc(t.label)}</b><small>${esc(base)}</small></span><span class="tv roll"></span></button>`;
     }).join('')}</div>` : ''}
     ${s.tip ? `<aside class="st-tip"><span class="eyebrow">Wskazówka</span><b>${esc(s.tip.title)}</b><p>${esc(s.tip.text)}</p></aside>` : ''}
   </article>`;
@@ -646,7 +685,7 @@ function chrome() {
 // Przeciąganie i stuknięcia na scenie
 let drag = null;
 inner.addEventListener('pointerdown', e => {
-  const st = e.target.closest('#stage'); if (!st || e.target.closest('button, a, textarea')) return;
+  const st = e.target.closest('#stage'); if (!st || e.target.closest('button, a, textarea, input')) return;
   drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, on: false, hist: [], id: e.pointerId };
 });
 addEventListener('pointermove', e => {
@@ -679,7 +718,7 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => { if (drag?.on) { $('#stage')?.classList.add('anim'); place(0); } drag = null; });
 addEventListener('keydown', e => {
-  if (!cookEl.classList.contains('open') || ck.mode !== 'steps' || e.target.closest('textarea')) return;
+  if (!cookEl.classList.contains('open') || ck.mode !== 'steps' || e.target.closest('textarea, input')) return;
   if (e.key === 'ArrowRight') go(ck.cur + 1);
   if (e.key === 'ArrowLeft') go(ck.cur - 1);
   if (e.key === 'Escape') closeCook(false);
@@ -693,6 +732,13 @@ inner.addEventListener('click', e => {
     chk.setAttribute('aria-pressed', on);
     ck.state.checked = on ? [...ck.state.checked, id] : ck.state.checked.filter(x => x !== id);
     roll($('#prep-count'), String(ck.state.checked.length));
+    return;
+  }
+  const go = e.target.closest('.tpick-go');
+  if (go) {
+    const pk = go.closest('.tpick'), m = +$('input', pk).value;
+    unlockAudio();
+    startTimer({ key: pk.dataset.key, label: `${pk.dataset.label} · ${m} min`, ms: m * 60000 / scale() });
     return;
   }
   const tb = e.target.closest('.tbtn');
@@ -718,7 +764,9 @@ inner.addEventListener('click', e => {
     const toSteps = () => { ck.mode = 'steps'; renderSteps(true); };
     if (RM) return toSteps();
     prep.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-36px)' }], { duration: 320, easing: EASE, fill: 'forwards' });
-    foot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(toSteps);
+    let moved = false; const once = () => { if (!moved) { moved = true; toSteps(); } };
+    foot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(once);
+    setTimeout(once, 450); // zabezpieczenie, gdy przeglądarka wstrzyma animację
   }
 });
 

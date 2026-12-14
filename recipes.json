@@ -1719,9 +1719,20 @@
             "makaron"
           ],
           "tip": {
-            "title": "Timer z opakowania",
-            "text": "Ustaw własny timer na czas z opakowania minus minutę. Makaron dojdzie jeszcze w sosie."
-          }
+            "title": "Minuta mniej",
+            "text": "Ustaw czas z opakowania minus minutę. Makaron dojdzie jeszcze w sosie."
+          },
+          "timers": [
+            {
+              "label": "Makaron",
+              "seconds": 540,
+              "pick": {
+                "min": 5,
+                "max": 15,
+                "hint": "czas z opakowania minus minuta"
+              }
+            }
+          ]
         },
         {
           "phase": "Smażenie",

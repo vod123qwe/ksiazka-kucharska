@@ -393,3 +393,36 @@ textarea.cmt:focus { border-color: var(--ember); }
 .hero-ph { height: min(40vh, 340px); }
 .hero-ph .ph span { font-size: 160px; }
 @media (min-width: 900px) { #v-przepis .hero-ph { height: 100vh; } }
+
+/* ═══ v2.2: timery z suwakiem ═══ */
+.tbtn.pick-run:not(.running) { display: none; }
+.tpick[hidden] { display: none; }
+.tpick { padding: 16px 18px 18px; border-radius: 24px; background: rgba(242, 137, 74, .1); border: 1px solid rgba(242, 137, 74, .35); }
+.tpick-top { display: flex; align-items: center; gap: 12px; }
+.tpick-top > svg.i { width: 24px; height: 24px; color: var(--ember); flex: none; }
+.tpick-top .tl { flex: 1; min-width: 0; }
+.tpick-top .tl b { display: block; font-weight: 600; font-size: 17px; }
+.tpick-top .tl small { color: var(--cream-2); font-size: 14px; }
+.tpick-val { font-family: var(--serif); font-size: 40px; line-height: 1; display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.tpick-val small, .q-val small { font-family: var(--sans); font-size: 14px; color: var(--cream-2); }
+.tpick-go, .q-go { width: 100%; height: 52px; margin-top: 6px; border-radius: 999px; background: var(--ember); color: var(--night); font-weight: 700; font-size: 17px; transition: transform .3s var(--spring); }
+.tpick-go:active, .q-go:active { transform: scale(.97); }
+
+input.range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 6px 0 2px; background: transparent; cursor: pointer; touch-action: pan-x; }
+input.range:focus { outline: none; }
+input.range::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(to right, var(--ember) var(--p, 50%), rgba(244, 234, 220, .14) var(--p, 50%)); }
+input.range::-moz-range-track { height: 8px; border-radius: 8px; background: rgba(244, 234, 220, .14); }
+input.range::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--ember); }
+input.range::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--cream); border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); transition: transform .25s var(--spring); }
+input.range::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: var(--cream); border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+input.range:active::-webkit-slider-thumb { transform: scale(1.18); }
+input.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(242, 137, 74, .5); }
+
+/* Nowy timer w docku: suwak zamiast gotowych wartości */
+.quick { display: block; left: 0; right: 0; width: auto; max-width: none; translate: none; margin: 0; padding: 14px 16px 16px; border-radius: 26px; }
+.q-row { display: flex; align-items: center; gap: 10px; }
+.q-row .q-lab { flex: 1; display: inline; color: var(--cream); font-weight: 600; font-size: 16px; margin: 0; }
+.q-val { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--cream); display: inline-flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+.quick .q-tg { height: 40px; min-width: 40px; border-radius: 20px; justify-content: center; }
+.quick .q-go { height: 48px; min-width: 0; padding: 0; font-size: 16px; background: var(--ember); color: var(--night); }
+@media (max-width: 430px) { .quick > span:first-child { display: inline; } .quick { padding: 14px 16px 16px; } .quick button.q-go { padding: 0; } }
