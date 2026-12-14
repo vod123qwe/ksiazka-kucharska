@@ -451,3 +451,20 @@ input.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(242
 .tp.done .tv.urgent { color: inherit; }
 @keyframes urgent { 0% { transform: scale(1); } 12% { transform: scale(1.1); } 40% { transform: scale(1); } }
 .tv { display: inline-block; transform-origin: 70% 50%; }
+
+/* ═══ v2.4: bez zaznaczania i gestów w gotowaniu, spokojny suwak ═══ */
+/* Tryb gotowania: przesuwanie palcem nie zaznacza tekstu, brak menu przytrzymania i odbijania strony */
+.cook, .cook *, .dock, .dock *, .sheet:not(.light) .ing { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cook textarea, .sheet textarea { -webkit-user-select: text; user-select: text; }
+.cook, .stage, .step, .dock, .sheet { -webkit-tap-highlight-color: transparent; }
+.cook button, .dock button, .sheet button { touch-action: manipulation; }
+.step { overscroll-behavior: contain; }
+body.cooking { overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; width: 100%; }
+.cook img, .step img { -webkit-user-drag: none; pointer-events: none; }
+
+/* Suwak: gęste kreski tej samej wysokości, jak w bencho; kolor mówi, ile wybrano */
+.wake { height: 56px; padding: 0; }
+.wake i, .wake i.tick, .wake i.big, .wake i.cur { width: 2px; height: 26px; border-radius: 2px; box-shadow: none; background: rgba(244, 234, 220, .2); transition: background .18s linear; }
+.wake i.on, .wake i.tick.on { background: var(--cream); }
+.wake.drag i.on { background: #FFF3E4; }
+@media (max-width: 380px) { .wake i { width: 1.5px; } }

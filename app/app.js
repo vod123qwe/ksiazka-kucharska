@@ -291,32 +291,52 @@ function unlockAudio() {
   } catch {}
 }
 document.addEventListener('pointerdown', unlockAudio, { once: true });
-// ── Dźwięki: każdy rodzaj zdarzenia brzmi inaczej, wszystkie wycisza przełącznik ──
-function tone(f, at, dur, vol, type = 'sine', f2) {
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, at);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + dur * 0.8);
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(actx.destination); o.start(at); o.stop(at + dur + 0.02);
+// ── Dźwięki: miękkie, stłumione, wszystko przez wspólny filtr; wycisza je przełącznik ──
+let bus = null;
+function out() {
+  if (bus) return bus;
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = 0.5;
+  const g = actx.createGain(); g.gain.value = 0.8;
+  lp.connect(g).connect(actx.destination);
+  return (bus = lp);
 }
-// Melodie końca: każdy timer dostaje swoją, żeby z drugiego pokoju było słychać, który się skończył
-const DONE_TUNES = [[784, 988, 1175], [659, 880, 659, 880], [1047, 784, 1047], [587, 740, 880, 1175]];
+function tone(f, at, dur, vol, f2, attack = 0.012) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f, at);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + dur * 0.7);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(out()); o.start(at); o.stop(at + dur + 0.05);
+}
+function bell(f, at, vol) {                     // miękki dzwonek: ton + cichy alikwot, długie wybrzmienie
+  tone(f, at, 1.1, vol, null, 0.006);
+  tone(f * 2, at, 0.5, vol * 0.12, null, 0.006);
+}
+let noiseBuf = null;
+function swish(at, vol) {                       // szurnięcie: szum przez wąski filtr, który przesuwa się w górę
+  if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.3, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = actx.createBufferSource(); src.buffer = noiseBuf;
+  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(500, at); bp.frequency.exponentialRampToValueAtTime(1500, at + 0.2);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+  src.connect(bp).connect(g).connect(out()); src.start(at); src.stop(at + 0.26);
+}
+const DONE_TUNES = [[523, 659, 784], [587, 740, 880], [659, 523, 659], [440, 554, 659, 880]];
 let lastTick = 0;
 function sfx(kind, arg) {
   if (!actx || settings.muted) return;
   const t = actx.currentTime;
-  if (kind === 'tick') {                       // kreska suwaka: krótki, cichy klik, wyżej przy większej liczbie
-    const now = performance.now(); if (now - lastTick < 28) return; lastTick = now;
-    tone(1400 + (arg || 0) * 18, t, 0.035, 0.05, 'triangle');
-  } else if (kind === 'start') {               // start timera: dwa dźwięki w górę
-    tone(660, t, 0.12, 0.14); tone(990, t + 0.09, 0.18, 0.14);
-  } else if (kind === 'ack') {                 // potwierdzenie albo usunięcie: miękko w dół
-    tone(880, t, 0.16, 0.1, 'sine', 520);
-  } else if (kind === 'step') {                // zmiana kroku: ledwo słyszalny szelest
-    tone(420, t, 0.07, 0.035, 'triangle', 300);
+  if (kind === 'tick') {                       // kreska suwaka: stłumione „tok”
+    const now = performance.now(); if (now - lastTick < 40) return; lastTick = now;
+    tone(240, t, 0.045, 0.05, 170, 0.003);
+  } else if (kind === 'start') {               // start timera: dwa miękkie tony
+    tone(523, t, 0.32, 0.06, null, 0.02); tone(784, t + 0.1, 0.4, 0.05, null, 0.02);
+  } else if (kind === 'ack') {                 // potwierdzenie albo usunięcie: łagodnie w dół
+    tone(587, t, 0.22, 0.045, 392, 0.015);
+  } else if (kind === 'step') {                // zmiana kroku: lekkie szurnięcie kartki
+    swish(t, 0.035);
   } else if (kind === 'done') {                // koniec timera: melodia zależna od timera
-    const tune = DONE_TUNES[(arg || 0) % DONE_TUNES.length];
-    tune.forEach((f, i) => tone(f, t + i * 0.19, 0.6, 0.22));
+    DONE_TUNES[(arg || 0) % DONE_TUNES.length].forEach((f, i) => bell(f, t + i * 0.22, 0.11));
   }
 }
 function tuneFor(t) { let h = 0; for (const c of t.key) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
@@ -488,10 +508,11 @@ function initWakes(root = document) {
   $$('.wake', root).forEach(w => {
     if (w._bars) return;
     const min = +w.dataset.min, max = +w.dataset.max;
-    const n = max - min <= 12 ? (max - min) * 4 + 1 : Math.min(61, max - min + 1);
+    const width = w.clientWidth || 300;
+    const n = clamp(Math.round(width / 5.5), 36, 80);
     w._n = n; w._vals = Array.from({ length: n }, (_, i) => min + (max - min) * i / (n - 1));
-    w.innerHTML = w._vals.map(v => `<i class="${Math.abs(v - Math.round(v)) < 1e-6 ? (Math.round(v) % 5 === 0 ? 'tick big' : 'tick') : ''}"></i>`).join('');
-    w._bars = [...w.children]; w._h = w._bars.map(() => 0); w._v = w._bars.map(() => 0);
+    w.innerHTML = '<i></i>'.repeat(n);
+    w._bars = [...w.children]; w._h = w._bars.map(() => 0); w._t = w._bars.map(() => 0);
     paintWake(w);
   });
 }
@@ -509,20 +530,16 @@ function setWake(w, v, fromUser) {
   if (q) roll($('.q-val .roll', q), pad(v));
 }
 function paintWake(w) {
-  const v = wakeValue(w);
-  w._bars.forEach((b, i) => {
-    const bv = w._vals[i];
-    b.classList.toggle('on', bv <= v + 1e-6);
-    b.classList.toggle('cur', Math.abs(bv - v) < 1e-6);
-  });
+  const v = wakeValue(w), step = (w._vals[1] - w._vals[0]) / 2;
+  w._bars.forEach((b, i) => b.classList.toggle('on', w._vals[i] <= v + step));
 }
 function kickWake(w, x, speed) {
   const r = w.getBoundingClientRect(), n = w._n;
   const pos = clamp((x - r.left) / r.width, 0, 1) * (n - 1);
-  const amp = clamp(Math.abs(speed) * 0.9, 0.08, 1.1);
-  for (let i = Math.max(0, Math.floor(pos - 6)); i <= Math.min(n - 1, Math.ceil(pos + 6)); i++) {
-    const f = 1 - Math.abs(i - pos) / 6.5;
-    if (f > 0) w._v[i] += amp * f * 0.35;
+  const amp = clamp(Math.abs(speed) * 0.45, 0.12, 0.5);
+  for (let i = Math.max(0, Math.floor(pos - 7)); i <= Math.min(n - 1, Math.ceil(pos + 7)); i++) {
+    const d = Math.abs(i - pos) / 7, f = d < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * d) : 0;
+    w._t[i] = Math.max(w._t[i], amp * f);
   }
   wakes.add(w); if (!wakeRaf) wakeRaf = requestAnimationFrame(stepWakes);
 }
@@ -531,9 +548,10 @@ function stepWakes() {
   wakes.forEach(w => {
     let live = false;
     for (let i = 0; i < w._n; i++) {
-      w._v[i] += -w._h[i] * 0.16; w._v[i] *= 0.78; w._h[i] += w._v[i];
-      if (Math.abs(w._h[i]) > 0.002 || Math.abs(w._v[i]) > 0.002) live = true; else { w._h[i] = 0; w._v[i] = 0; }
-      w._bars[i].style.setProperty('--k', (1 + Math.max(-0.4, w._h[i]) * 1.6).toFixed(3));
+      // bez sprężyny: kreska płynnie dochodzi do celu, a cel powoli gaśnie (zero odbicia)
+      w._t[i] *= 0.86; w._h[i] += (w._t[i] - w._h[i]) * 0.28;
+      if (w._h[i] > 0.003 || w._t[i] > 0.003) live = true; else { w._h[i] = 0; w._t[i] = 0; }
+      w._bars[i].style.setProperty('--k', (1 + w._h[i]).toFixed(3));
     }
     if (!live) wakes.delete(w);
   });
@@ -586,7 +604,7 @@ function openCook(mode, fromEl) {
   ck.cur = ck.state.step;
   cookEl.classList.add('open'); cookEl.setAttribute('aria-hidden', 'false');
   renderCook(mode === 'resume' ? 'steps' : 'prep');
-  document.body.style.overflow = 'hidden';
+  ck.y = scrollY; document.body.style.overflow = 'hidden'; document.body.classList.add('cooking'); document.body.style.top = -ck.y + 'px';
   $('meta[name=theme-color]').content = '#15110D';
   setDockBase(); layoutDock();
   unlockAudio(); wakeOn();
@@ -603,9 +621,9 @@ function closeCook(finished) {
   const target = $('#btn-cook');
   const done = () => {
     cookEl.classList.remove('open'); cookEl.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = ''; $('meta[name=theme-color]').content = '#F5EEE3';
+    document.body.style.overflow = ''; document.body.classList.remove('cooking'); document.body.style.top = ''; $('meta[name=theme-color]').content = '#F5EEE3';
     closeSheet(); setDock(false); setDockBase();
-    if (current) { const y = scrollY; renderPrzepis(current); scrollTo(0, y); $$('#v-przepis .reveal').forEach(e => e.classList.remove('reveal')); }
+    if (current) { const y = ck.y || 0; renderPrzepis(current); scrollTo(0, y); $$('#v-przepis .reveal').forEach(e => e.classList.remove('reveal')); }
   };
   wakeOff();
   if (finished) {
