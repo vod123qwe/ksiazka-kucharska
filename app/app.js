@@ -123,6 +123,12 @@ function vt(update) {
   return document.startViewTransition(update).finished.catch(() => {});
 }
 
+// Okładka: zdjęcie albo typograficzny zamiennik, gdy przepis nie ma zdjęcia
+function cover(r, loading, attrs = '') {
+  if (r.image) return `<img class="vt-hero" src="/${esc(r.image)}" alt="" loading="${loading}" ${attrs}>`;
+  return `<div class="ph vt-hero" ${attrs}><span>${esc(r.title.trim()[0] || '·')}</span><small>${esc(r.category)}</small></div>`;
+}
+
 // ── Spis ──────────────────────────────────────────────
 let cat = 'Wszystkie', spisY = 0;
 function renderSpis() {
@@ -140,7 +146,7 @@ function renderSpis() {
     <ol class="cards">${recipes.map((r, i) => `
       <li class="reveal" style="--d:${i + 4}" data-cat="${esc(r.category)}" data-id="${esc(r.id)}">
         <a class="card" href="#/przepis/${encodeURIComponent(r.id)}">
-          <figure class="card-img"><img src="/${esc(r.image)}" alt="" loading="lazy"></figure>
+          <figure class="card-img">${cover(r, 'lazy')}</figure>
           <div class="card-row"><span class="card-no">${pad(i + 1)}</span><h2 class="card-title">${esc(r.title)}</h2></div>
           <p class="card-meta">${esc(r.category)} · ${esc(r.time.total)}</p>
         </a>
@@ -181,7 +187,7 @@ function renderPrzepis(r) {
   const ph = phases(r);
   $('#v-przepis').innerHTML = `
     <div class="topbar" id="topbar"><a class="icon-btn" href="#/" aria-label="Wróć do spisu">${ICON.back}</a><span class="topbar-title">${esc(r.title)}</span></div>
-    <header class="hero"><img id="hero-img" src="/${esc(r.image)}" alt="" style="view-transition-name:hero"><a class="icon-btn" href="#/" aria-label="Wróć do spisu">${ICON.back}</a></header>
+    <header class="hero${r.image ? '' : ' hero-ph'}">${cover(r, 'eager', 'id="hero-img" style="view-transition-name:hero"')}<a class="icon-btn" href="#/" aria-label="Wróć do spisu">${ICON.back}</a></header>
     <div class="r-body">
       <p class="eyebrow reveal" style="--d:${d++}">${esc(r.category)}</p>
       <h1 class="r-title" id="r-title" style="view-transition-name:rtitle">${esc(r.title)}</h1>
@@ -247,16 +253,16 @@ async function route() {
     const r = byId(decodeURIComponent(m[1]));
     if (!r) { location.hash = '#/'; return; }
     const li = spis.hidden ? null : spis.querySelector(`li[data-id="${CSS.escape(r.id)}"]`);
-    if (li) { spisY = scrollY; li.querySelector('img').style.viewTransitionName = 'hero'; li.querySelector('.card-title').style.viewTransitionName = 'rtitle'; }
+    if (li) { spisY = scrollY; li.querySelector('.vt-hero').style.viewTransitionName = 'hero'; li.querySelector('.card-title').style.viewTransitionName = 'rtitle'; }
     await vt(() => { spis.hidden = true; renderPrzepis(r); prz.hidden = false; scrollTo(0, 0); setDockBase(); });
-    if (li) { li.querySelector('img').style.viewTransitionName = ''; li.querySelector('.card-title').style.viewTransitionName = ''; }
+    if (li) { li.querySelector('.vt-hero').style.viewTransitionName = ''; li.querySelector('.card-title').style.viewTransitionName = ''; }
   } else {
     if (spis.hidden && current) {
       const li = spis.querySelector(`li[data-id="${CSS.escape(current.id)}"]`);
-      if (li) { li.querySelector('img').style.viewTransitionName = 'hero'; li.querySelector('.card-title').style.viewTransitionName = 'rtitle'; }
+      if (li) { li.querySelector('.vt-hero').style.viewTransitionName = 'hero'; li.querySelector('.card-title').style.viewTransitionName = 'rtitle'; }
       $$('.reveal', spis).forEach(el => el.classList.remove('reveal'));
       await vt(() => { prz.hidden = true; spis.hidden = false; scrollTo(0, spisY); setDockBase(); });
-      if (li) { li.querySelector('img').style.viewTransitionName = ''; li.querySelector('.card-title').style.viewTransitionName = ''; }
+      if (li) { li.querySelector('.vt-hero').style.viewTransitionName = ''; li.querySelector('.card-title').style.viewTransitionName = ''; }
     } else { prz.hidden = true; spis.hidden = false; setDockBase(); }
   }
 }

@@ -386,3 +386,10 @@ textarea.cmt:focus { border-color: var(--ember); }
   .dock { width: 448px; }
 }
 @media (max-width: 430px) { .quick > span:first-child { display: none; } .quick { padding: 8px; } .quick button { min-width: 44px; padding: 0 10px; } }
+/* Okładka zastępcza dla przepisów bez zdjęcia */
+.ph { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(120% 90% at 30% 20%, #F1E4CF, var(--paper-2) 60%, #E6D7C0); color: var(--accent); }
+.ph span { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 120px; line-height: .9; opacity: .55; }
+.ph small { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.hero-ph { height: min(40vh, 340px); }
+.hero-ph .ph span { font-size: 160px; }
+@media (min-width: 900px) { #v-przepis .hero-ph { height: 100vh; } }
