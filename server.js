@@ -78,7 +78,38 @@ const server = http.createServer(async (req, res) => {
 
   // ── Static files ──
   if (method === 'GET' && pathname === '/') {
-    serveFile(res, path.join(DIR, 'ksiazka_kucharska.html'), 'text/html; charset=utf-8');
+    serveFile(res, path.join(DIR, 'app', 'index.html'), 'text/html; charset=utf-8');
+    return;
+  }
+  if (method === 'GET' && (pathname === '/sonda' || pathname.startsWith('/sonda/'))) {
+    res.writeHead(302, { Location: '/' }); res.end(); return;
+  }
+
+  // ── Pliki aplikacji ──
+  if (method === 'GET' && pathname.startsWith('/app/')) {
+    const rel = pathname.slice('/app/'.length);
+    const file = path.join(DIR, 'app', path.normalize(rel).replace(/^(\.\.[\/\\])+/, ''));
+    const ext = path.extname(file).toLowerCase();
+    const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' }[ext] || 'application/octet-stream';
+    serveFile(res, file, mime);
+    return;
+  }
+
+  // ── Dziennik gotowania i komentarze (cooks.json, feedback.json) ──
+  const logFiles = { '/api/cooks': 'cooks.json', '/api/feedback': 'feedback.json' };
+  if (logFiles[pathname] && (method === 'GET' || method === 'POST')) {
+    const file = path.join(DIR, logFiles[pathname]);
+    let list = [];
+    try { list = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+    if (method === 'GET') { json(res, 200, list); return; }
+    try {
+      const entry = await readBody(req);
+      if (!entry || typeof entry.recipeId !== 'string') { json(res, 400, { error: 'recipeId wymagane' }); return; }
+      entry.at = new Date().toISOString();
+      list.push(entry);
+      fs.writeFileSync(file, JSON.stringify(list, null, 2), 'utf8');
+      json(res, 201, entry);
+    } catch (e) { json(res, 400, { error: e.message }); }
     return;
   }
 

@@ -32,11 +32,15 @@
     "ingredients": [
       {
         "group": "Mięso",
-        "items": ["1,5 kg polędwiczki wieprzowej"]
+        "items": [
+          "1,5 kg polędwiczki wieprzowej"
+        ]
       },
       {
         "group": "Warzywa",
-        "items": ["500 g pieczarek"]
+        "items": [
+          "500 g pieczarek"
+        ]
       },
       {
         "group": "Sos",
@@ -50,15 +54,21 @@
       },
       {
         "group": "Przyprawy",
-        "items": ["oregano"]
+        "items": [
+          "oregano"
+        ]
       },
       {
         "group": "Do smażenia",
-        "items": ["masło"]
+        "items": [
+          "masło"
+        ]
       },
       {
         "group": "Aromat",
-        "items": ["kieliszek whisky"]
+        "items": [
+          "kieliszek whisky"
+        ]
       }
     ],
     "steps": [
@@ -171,11 +181,15 @@
     "ingredients": [
       {
         "group": "Makaron",
-        "items": ["400 g spaghetti lub penne"]
+        "items": [
+          "400 g spaghetti lub penne"
+        ]
       },
       {
         "group": "Guanciale",
-        "items": ["300 g guanciale"]
+        "items": [
+          "300 g guanciale"
+        ]
       },
       {
         "group": "Sos jajeczny",
@@ -188,7 +202,9 @@
       },
       {
         "group": "Przyprawy",
-        "items": ["świeżo mielony czarny pieprz"]
+        "items": [
+          "świeżo mielony czarny pieprz"
+        ]
       }
     ],
     "steps": [
@@ -978,8 +994,8 @@
       "Suszone pomidory prawie całkowicie rozpadają się w sosie i dają głęboki smak — warto spróbować.",
       "Do sosu pasują też: papryka (słodka, wędzona, chili), majeranek, cząber.",
       "Wodę można zastąpić lekkim bulionem drobiowym lub warzywnym — sos będzie pełniejszy, ale zmniejsz wtedy sól o połowę. Bulionetek i kostek unikaj, zdominują smak.",
-    "Wariant z natarciem: 1/2 łyżeczki mielonego kminku dodaj do soli i pieprzu przed smażeniem, a 1/2 łyżeczki całego wrzuć na tłuszcz jak w przepisie. Sam cały kminek na mięsie odpada i łatwo się przypala.",
-    "Ilość kminku: 1 łyżeczka to wersja wyczuwalna, ale łagodna. Można zejść do 1/2 łyżeczki.",
+      "Wariant z natarciem: 1/2 łyżeczki mielonego kminku dodaj do soli i pieprzu przed smażeniem, a 1/2 łyżeczki całego wrzuć na tłuszcz jak w przepisie. Sam cały kminek na mięsie odpada i łatwo się przypala.",
+      "Ilość kminku: 1 łyżeczka to wersja wyczuwalna, ale łagodna. Można zejść do 1/2 łyżeczki.",
       "Dodać zdjęcie gotowego dania."
     ]
   },
@@ -1418,5 +1434,406 @@
       "Rękawiczki przy obieraniu i tarciu oszczędzą bordowych dłoni.",
       "Dodać zdjęcie gotowego dania."
     ]
+  },
+  {
+    "id": "losos-maslo-czosnek-makaron",
+    "image": "images/losos.jpg",
+    "title": "Łosoś w sosie maślano-czosnkowym z makaronem",
+    "category": "Makarony",
+    "time": "ok. 25 min",
+    "difficulty": "łatwy",
+    "portions": "4",
+    "description": "Szybki makaron na wieczór. Łosoś obsmażony na maśle, sos z bulionu, czosnku i cytryny, a na koniec zimne masło dla połysku. Cytryna przełamuje tłustość ryby i masła, a czosnek gotowany w bulionie łagodnieje.",
+    "quickIngredients": [
+      "makaron",
+      "łosoś",
+      "masło, oliwa",
+      "czosnek",
+      "bulion",
+      "cytryna",
+      "mąka, sól, pieprz",
+      "natka, chili, parmezan"
+    ],
+    "quickSteps": [
+      "Nastaw wodę na makaron",
+      "Przygotuj łososia",
+      "Czosnek i cytryna pod ręką",
+      "Wrzuć makaron",
+      "Rozgrzej tłuszcz",
+      "Smaż pierwszą stronę",
+      "Obróć i zdejmij",
+      "Zredukuj sos",
+      "Łosoś wraca",
+      "Dodaj makaron",
+      "Zmontuj sos",
+      "Podawaj od razu"
+    ],
+    "ingredients": [
+      {
+        "group": "Makaron",
+        "items": [
+          "250 g makaron (spaghetti, linguine albo tagliatelle)",
+          "sól do wody"
+        ]
+      },
+      {
+        "group": "Łosoś",
+        "items": [
+          "450–500 g łosoś bez skóry",
+          "sól i pieprz",
+          "mąka (do obtoczenia)",
+          "2 łyżki oliwa",
+          "4 łyżki (ok. 55 g) masło"
+        ]
+      },
+      {
+        "group": "Sos",
+        "items": [
+          "250 ml bulion drobiowy lub warzywny",
+          "6–8 ząbków czosnek",
+          "1 cytryna (2 łyżki soku i skórka)",
+          "1–2 łyżki zimne masło"
+        ]
+      },
+      {
+        "group": "Do podania",
+        "items": [
+          "garść natka pietruszki",
+          "szczypta płatki chili (opcjonalnie)",
+          "parmezan (opcjonalnie)",
+          "garść młody szpinak (opcjonalnie)"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "group": "Przygotowanie",
+        "items": [
+          "Nastaw wodę na makaron. Duży garnek, dużo wody, porządnie posolonej. Sos zaczniesz robić, kiedy woda się zagotuje.",
+          "Przygotuj łososia. Osusz rybę ręcznikiem papierowym, oprósz solą i pieprzem, obtocz w mące i otrzep nadmiar.",
+          "Czosnek i cytryna pod ręką. Drobno posiekaj czosnek. Zetrzyj skórkę z cytryny, potem wyciśnij 2 łyżki soku. Dalej idzie szybko, więc wszystko ma czekać na blacie."
+        ]
+      },
+      {
+        "group": "Makaron",
+        "items": [
+          "Wrzuć makaron. Gdy woda się zagotuje, wrzuć makaron i gotuj al dente, według opakowania."
+        ]
+      },
+      {
+        "group": "Smażenie",
+        "items": [
+          "Rozgrzej tłuszcz. Oliwa i masło na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
+          "Smaż pierwszą stronę. Połóż łososia na patelni i nie ruszaj go.",
+          "Obróć i zdejmij. Obróć rybę, smaż drugą stronę, potem zdejmij ją na talerz. W środku ma być jeszcze surowa."
+        ]
+      },
+      {
+        "group": "Sos",
+        "items": [
+          "Zredukuj sos. Na tę samą patelnię wlej bulion i wrzuć czosnek. Zmniejsz ogień do średniego i gotuj, aż płyn wyraźnie zgęstnieje.",
+          "Łosoś wraca. Włóż łososia z powrotem, łyżką porozrywaj go na kęsy i podgrzewaj tylko, aż dojdzie."
+        ]
+      },
+      {
+        "group": "Łączenie",
+        "items": [
+          "Dodaj makaron. Odlej szklankę wody z makaronu. Odcedź makaron, przełóż go na patelnię i wymieszaj.",
+          "Zmontuj sos. Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny oraz trochę wody z makaronu. Mieszaj, aż sos będzie gładki i błyszczący. Jeśli chcesz, wmieszaj teraz garść szpinaku.",
+          "Podawaj od razu. Natka, szczypta chili, parmezan. Ten sos nie lubi czekać."
+        ]
+      }
+    ],
+    "serving": [
+      {
+        "name": "Od razu",
+        "desc": "Na ciepłe talerze, bo sos szybko gęstnieje."
+      },
+      {
+        "name": "Parmezan i chili",
+        "desc": "Do posypania przy stole, każdy po swojemu."
+      }
+    ],
+    "secrets": [
+      {
+        "title": "Kwas na tłuszcz",
+        "text": "Łosoś i masło to dwie warstwy tłustości. Cytryna je przełamuje, bez niej danie robi się ciężkie."
+      },
+      {
+        "title": "Ryba dochodzi na końcu",
+        "text": "Porozrywany łosoś dochodzi w minutę. Dłużej w sosie i robi się suchy."
+      },
+      {
+        "title": "Zimne masło poza ogniem",
+        "text": "Wmieszane poza ogniem robi z wodnistego sosu kremową emulsję. Na ogniu by się rozwarstwiło."
+      }
+    ],
+    "notes": [
+      "Baza: Garlic Butter Salmon Pasta z Salt & Lavender, przeliczone na 4 porcje.",
+      "Zmiany względem oryginału: krótszy czas ryby w sosie, cytryna na koniec, zimne masło i woda z makaronu.",
+      "Komentujący oryginał polecają dorzucić garść młodego szpinaku."
+    ],
+    "v2": {
+      "time": {
+        "total": "ok. 25 min"
+      },
+      "equipment": [
+        "duży garnek",
+        "duża patelnia"
+      ],
+      "ingredients": [
+        {
+          "id": "makaron",
+          "group": "Makaron",
+          "qty": "250 g",
+          "name": "makaron",
+          "note": "spaghetti, linguine albo tagliatelle"
+        },
+        {
+          "id": "sol-woda",
+          "group": "Makaron",
+          "qty": "",
+          "name": "sól do wody"
+        },
+        {
+          "id": "losos",
+          "group": "Łosoś",
+          "qty": "450–500 g",
+          "name": "łosoś bez skóry"
+        },
+        {
+          "id": "sol",
+          "group": "Łosoś",
+          "qty": "",
+          "name": "sól i pieprz"
+        },
+        {
+          "id": "maka",
+          "group": "Łosoś",
+          "qty": "",
+          "name": "mąka",
+          "note": "do obtoczenia"
+        },
+        {
+          "id": "oliwa",
+          "group": "Łosoś",
+          "qty": "2 łyżki",
+          "name": "oliwa"
+        },
+        {
+          "id": "maslo",
+          "group": "Łosoś",
+          "qty": "4 łyżki (ok. 55 g)",
+          "name": "masło"
+        },
+        {
+          "id": "bulion",
+          "group": "Sos",
+          "qty": "250 ml",
+          "name": "bulion drobiowy lub warzywny"
+        },
+        {
+          "id": "czosnek",
+          "group": "Sos",
+          "qty": "6–8 ząbków",
+          "name": "czosnek"
+        },
+        {
+          "id": "cytryna",
+          "group": "Sos",
+          "qty": "1",
+          "name": "cytryna",
+          "note": "2 łyżki soku i skórka"
+        },
+        {
+          "id": "maslo-zimne",
+          "group": "Sos",
+          "qty": "1–2 łyżki",
+          "name": "zimne masło"
+        },
+        {
+          "id": "natka",
+          "group": "Do podania",
+          "qty": "garść",
+          "name": "natka pietruszki"
+        },
+        {
+          "id": "chili",
+          "group": "Do podania",
+          "qty": "szczypta",
+          "name": "płatki chili",
+          "note": "opcjonalnie"
+        },
+        {
+          "id": "parmezan",
+          "group": "Do podania",
+          "qty": "",
+          "name": "parmezan",
+          "note": "opcjonalnie"
+        },
+        {
+          "id": "szpinak",
+          "group": "Do podania",
+          "qty": "garść",
+          "name": "młody szpinak",
+          "note": "opcjonalnie"
+        }
+      ],
+      "steps": [
+        {
+          "phase": "Przygotowanie",
+          "title": "Nastaw wodę na makaron",
+          "text": "Duży garnek, dużo wody, porządnie posolonej. Sos zaczniesz robić, kiedy woda się zagotuje.",
+          "uses": [
+            "sol-woda"
+          ]
+        },
+        {
+          "phase": "Przygotowanie",
+          "title": "Przygotuj łososia",
+          "text": "Osusz rybę ręcznikiem papierowym, oprósz solą i pieprzem, obtocz w mące i otrzep nadmiar.",
+          "uses": [
+            "losos",
+            "sol",
+            "maka"
+          ],
+          "tip": {
+            "title": "Po co mąka",
+            "text": "Daje złotą skórkę i lekko zagęszcza potem sos."
+          }
+        },
+        {
+          "phase": "Przygotowanie",
+          "title": "Czosnek i cytryna pod ręką",
+          "text": "Drobno posiekaj czosnek. Zetrzyj skórkę z cytryny, potem wyciśnij 2 łyżki soku. Dalej idzie szybko, więc wszystko ma czekać na blacie.",
+          "uses": [
+            "czosnek",
+            "cytryna"
+          ]
+        },
+        {
+          "phase": "Makaron",
+          "title": "Wrzuć makaron",
+          "text": "Gdy woda się zagotuje, wrzuć makaron i gotuj al dente, według opakowania.",
+          "uses": [
+            "makaron"
+          ],
+          "tip": {
+            "title": "Timer z opakowania",
+            "text": "Ustaw własny timer na czas z opakowania minus minutę. Makaron dojdzie jeszcze w sosie."
+          }
+        },
+        {
+          "phase": "Smażenie",
+          "title": "Rozgrzej tłuszcz",
+          "text": "Oliwa i masło na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
+          "uses": [
+            "oliwa",
+            "maslo"
+          ]
+        },
+        {
+          "phase": "Smażenie",
+          "title": "Smaż pierwszą stronę",
+          "text": "Połóż łososia na patelni i nie ruszaj go.",
+          "uses": [
+            "losos"
+          ],
+          "timers": [
+            {
+              "label": "Łosoś, pierwsza strona",
+              "seconds": 120
+            }
+          ]
+        },
+        {
+          "phase": "Smażenie",
+          "title": "Obróć i zdejmij",
+          "text": "Obróć rybę, smaż drugą stronę, potem zdejmij ją na talerz. W środku ma być jeszcze surowa.",
+          "uses": [],
+          "timers": [
+            {
+              "label": "Łosoś, druga strona",
+              "seconds": 120
+            }
+          ],
+          "tip": {
+            "title": "Nie przesusz ryby",
+            "text": "Łosoś jest najlepszy, gdy w środku jest lekko szklisty (ok. 52°C). Teraz go tylko obsmażasz, dojdzie na samym końcu."
+          }
+        },
+        {
+          "phase": "Sos",
+          "title": "Zredukuj sos",
+          "text": "Na tę samą patelnię wlej bulion i wrzuć czosnek. Zmniejsz ogień do średniego i gotuj, aż płyn wyraźnie zgęstnieje.",
+          "uses": [
+            "bulion",
+            "czosnek"
+          ],
+          "timers": [
+            {
+              "label": "Redukcja sosu",
+              "seconds": 120,
+              "min": true,
+              "more": 60
+            }
+          ],
+          "tip": {
+            "title": "Czosnek w bulionie",
+            "text": "Gotowany w płynie łagodnieje i się nie przypala, więc nawet 8 ząbków nie zagłuszy ryby."
+          }
+        },
+        {
+          "phase": "Sos",
+          "title": "Łosoś wraca",
+          "text": "Włóż łososia z powrotem, łyżką porozrywaj go na kęsy i podgrzewaj tylko, aż dojdzie.",
+          "uses": [],
+          "timers": [
+            {
+              "label": "Łosoś w sosie",
+              "seconds": 60,
+              "min": true,
+              "more": 60
+            }
+          ]
+        },
+        {
+          "phase": "Łączenie",
+          "title": "Dodaj makaron",
+          "text": "Odlej szklankę wody z makaronu. Odcedź makaron, przełóż go na patelnię i wymieszaj.",
+          "uses": [
+            "makaron"
+          ],
+          "tip": {
+            "title": "Woda z makaronu",
+            "text": "Ma w sobie skrobię, która łączy sos z masłem i pomaga mu oblepić makaron."
+          }
+        },
+        {
+          "phase": "Łączenie",
+          "title": "Zmontuj sos",
+          "text": "Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny oraz trochę wody z makaronu. Mieszaj, aż sos będzie gładki i błyszczący. Jeśli chcesz, wmieszaj teraz garść szpinaku.",
+          "uses": [
+            "maslo-zimne",
+            "cytryna",
+            "szpinak"
+          ],
+          "tip": {
+            "title": "Cytryna na koniec",
+            "text": "Sok dodany poza ogniem zostaje świeży i przełamuje tłustość ryby i masła. Gotowany traci świeżość."
+          }
+        },
+        {
+          "phase": "Łączenie",
+          "title": "Podawaj od razu",
+          "text": "Natka, szczypta chili, parmezan. Ten sos nie lubi czekać.",
+          "uses": [
+            "natka",
+            "chili",
+            "parmezan"
+          ]
+        }
+      ]
+    }
   }
 ]
