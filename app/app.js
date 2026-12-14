@@ -57,9 +57,12 @@ const ORD = ['', 'pierwszy', 'drugi', 'trzeci', 'czwarty', 'piąty', 'szósty', 
 
 // ── Liczby przewijane jak w liczniku ──────────────────
 const DIG = Array.from({ length: 30 }, (_, i) => `<span>${i % 10}</span>`).join('');
-function setY(col, i, anim) {
-  if (!anim) { col.style.transition = 'none'; col.style.transform = `translateY(${-i}em)`; col.offsetHeight; col.style.transition = ''; }
-  else col.style.transform = `translateY(${-i}em)`;
+const RH = 1.15; // wysokość jednej cyfry w em (bęben)
+function setY(col, i, anim, delay = 0) {
+  if (!anim) { col.style.transition = 'none'; col.style.transform = `translateY(${-i * RH}em)`; col.offsetHeight; col.style.transition = ''; return; }
+  col.style.transitionDelay = delay + 'ms';
+  col.style.transform = `translateY(${-i * RH}em)`;
+  const rd = col.parentNode; rd.classList.add('moving');
 }
 function roll(el, str) {
   if (el._v === str) return;
@@ -70,17 +73,23 @@ function roll(el, str) {
       if (!s.classList.contains('rd')) return;
       s._i = +str[i] + 10; setY(s.firstChild, s._i, false);
       s.firstChild.addEventListener('transitionend', () => {
+        s.classList.remove('moving');
         if (s._i < 10 || s._i > 19) { s._i = (s._i % 10) + 10; setY(s.firstChild, s._i, false); }
       });
     });
     return;
   }
-  [...el.children].forEach((s, i) => {
-    if (!s.classList.contains('rd')) { s.textContent = str[i]; return; }
+  // Zmienione cyfry ruszają od prawej do lewej, jak przeniesienie w liczniku
+  const kids = [...el.children];
+  let order = 0;
+  for (let i = kids.length - 1; i >= 0; i--) {
+    const s = kids[i];
+    if (!s.classList.contains('rd')) { s.textContent = str[i]; continue; }
     const d = +str[i];
     const best = [d, d + 10, d + 20].reduce((a, b) => Math.abs(b - s._i) < Math.abs(a - s._i) ? b : a);
-    if (best !== s._i) { s._i = best; setY(s.firstChild, best, !RM); }
-  });
+    if (best !== s._i) { s._i = best; setY(s.firstChild, best, !RM, order * 70); order++; }
+  }
+  if (order > 1 && !RM) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 }
 
 // ── Dane ──────────────────────────────────────────────
@@ -282,16 +291,36 @@ function unlockAudio() {
   } catch {}
 }
 document.addEventListener('pointerdown', unlockAudio, { once: true });
-function chime() {
-  if (!actx || settings.muted) return;
-  const t0 = actx.currentTime;
-  [[784, 0], [988, .2], [1175, .4]].forEach(([f, d]) => {
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.22, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + .6);
-    o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .65);
-  });
+// ── Dźwięki: każdy rodzaj zdarzenia brzmi inaczej, wszystkie wycisza przełącznik ──
+function tone(f, at, dur, vol, type = 'sine', f2) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, at);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + dur * 0.8);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(actx.destination); o.start(at); o.stop(at + dur + 0.02);
 }
+// Melodie końca: każdy timer dostaje swoją, żeby z drugiego pokoju było słychać, który się skończył
+const DONE_TUNES = [[784, 988, 1175], [659, 880, 659, 880], [1047, 784, 1047], [587, 740, 880, 1175]];
+let lastTick = 0;
+function sfx(kind, arg) {
+  if (!actx || settings.muted) return;
+  const t = actx.currentTime;
+  if (kind === 'tick') {                       // kreska suwaka: krótki, cichy klik, wyżej przy większej liczbie
+    const now = performance.now(); if (now - lastTick < 28) return; lastTick = now;
+    tone(1400 + (arg || 0) * 18, t, 0.035, 0.05, 'triangle');
+  } else if (kind === 'start') {               // start timera: dwa dźwięki w górę
+    tone(660, t, 0.12, 0.14); tone(990, t + 0.09, 0.18, 0.14);
+  } else if (kind === 'ack') {                 // potwierdzenie albo usunięcie: miękko w dół
+    tone(880, t, 0.16, 0.1, 'sine', 520);
+  } else if (kind === 'step') {                // zmiana kroku: ledwo słyszalny szelest
+    tone(420, t, 0.07, 0.035, 'triangle', 300);
+  } else if (kind === 'done') {                // koniec timera: melodia zależna od timera
+    const tune = DONE_TUNES[(arg || 0) % DONE_TUNES.length];
+    tune.forEach((f, i) => tone(f, t + i * 0.19, 0.6, 0.22));
+  }
+}
+function tuneFor(t) { let h = 0; for (const c of t.key) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function chime(t) { sfx('done', t ? tuneFor(t) : 0); }
 function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 let wl = null;
 async function wakeOn() {
@@ -324,7 +353,7 @@ function toggle(kind) {
     if (settings.wake) { wakeOn(); toast('Ekran nie zgaśnie podczas gotowania'); } else { wakeOff(); toast('Ekran może teraz gasnąć'); }
   } else {
     settings.muted = !settings.muted; LS.set('sonda_settings', settings);
-    if (!settings.muted) { unlockAudio(); chime(); }
+    if (!settings.muted) { unlockAudio(); sfx('start'); }
     toast(settings.muted ? 'Timery bez dźwięku, zostaje mignięcie' : 'Dźwięk timerów włączony');
   }
   syncToggles();
@@ -343,7 +372,7 @@ function startTimer(o) {
   if (live && !live.done) { setDock(true); return; }
   timers = timers.filter(t => t.key !== o.key);
   timers.push({ key: o.key, label: o.label, total: o.ms, endAt: Date.now() + o.ms, paused: null, done: false, ack: false, min: !!o.min, more: o.more || 0 });
-  saveTimers(); layoutDock(); tick();
+  saveTimers(); layoutDock(); tick(); sfx('start');
 }
 function sortedTimers() {
   const rank = t => (t.done && !t.ack ? 0 : !t.done ? 1 : 2);
@@ -366,7 +395,7 @@ function layoutDock() {
   });
   list.forEach((t, i) => {
     let el = $$('.tp', dock).find(p => p.dataset.key === t.key && !p.dataset.dead);
-    if (!el) { el = pillEl(t); dock.appendChild(el); el.style.transform = 'translateY(36px) scale(.9)'; el.style.opacity = 0; el.offsetWidth; }
+    if (!el) { el = pillEl(t); dock.appendChild(el); roll($('.tv', el), fmtClock(0).replace(/\d/g, '0')); el.style.transform = 'translateY(36px) scale(.9)'; el.style.opacity = 0; el.offsetWidth; }
     el.style.zIndex = 20 - i;
     el.style.opacity = open ? 1 : (i > 2 ? 0 : 1);
     el.style.transform = open ? `translateY(${-i * 132}px)` : `translateY(${-i * 10}px) scale(${1 - i * 0.05})`;
@@ -385,6 +414,7 @@ function updatePills() {
     const t = timers.find(x => x.key === el.dataset.key); if (!t) return;
     const left = tLeft(t);
     roll($('.tv', el), fmtClock(left));
+    $('.tv', el).classList.toggle('urgent', !t.done && t.paused == null && left <= 10000);
     $('.fill', el).style.width = (t.done ? 100 : clamp((1 - left / t.total) * 100, 0, 100)) + '%';
     let sub;
     if (t.done) {
@@ -417,17 +447,17 @@ function tick() {
   timers.forEach(t => {
     if (!t.done && t.paused == null && t.endAt <= Date.now()) { t.done = true; t.ack = false; changed = true; }
   });
-  if (changed) { saveTimers(); layoutDock(); chime(); flash(); }
+  if (changed) { saveTimers(); layoutDock(); chime(timers.find(t => t.done && !t.ack)); flash(); }
   else updatePills();
 }
 setInterval(tick, 250);
-setInterval(() => { if (ringing()) { chime(); flash(); } }, 2800);
+setInterval(() => { const r = timers.find(t => t.done && !t.ack); if (r) { chime(r); flash(); } }, 2800);
 
 $('#dock').addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (btn && btn.dataset.tg) return;
   if (btn && btn.closest('#quick')) {
-    const m = +$('#quick input').value; LS.set('pick:own', m);
+    const m = wakeValue($('#quick .wake')); LS.set('pick:own', m);
     startTimer({ key: 'own:' + Date.now(), label: `Własny · ${m} min`, ms: m * 60000 / scale() });
     return;
   }
@@ -443,30 +473,105 @@ $('#dock').addEventListener('click', e => {
   } else if (a === 'pause') {
     if (t.paused != null) { t.endAt = Date.now() + t.paused; t.paused = null; } else t.paused = tLeft(t);
   } else if (a === 'del') {
-    timers = timers.filter(x => x !== t);
-  } else if (t.done && !t.ack) { t.ack = true; }
+    timers = timers.filter(x => x !== t); sfx('ack');
+  } else if (t.done && !t.ack) { t.ack = true; sfx('ack'); }
   else if (dockOpen) { setDock(false); return; }
   saveTimers(); layoutDock();
 });
 $('#dock-scrim').addEventListener('click', () => setDock(false));
-// Suwak minut: duży kciuk, wypełniony tor, liczba przewija się jak licznik
+// ── Suwak z kreskami: przeciągasz po rzędzie kresek, pod palcem podnosi się sprężysta fala ──
 function rangeHTML(min, max, val) {
-  return `<input class="range" type="range" min="${min}" max="${max}" step="1" value="${val}" style="--p:${((val - min) / (max - min)) * 100}%" aria-label="Minuty">`;
+  return `<div class="wake" role="slider" tabindex="0" aria-label="Minuty" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${val}" data-min="${min}" data-max="${max}" data-value="${val}"></div>`;
 }
-function onRange(inp) {
-  const min = +inp.min, max = +inp.max, v = +inp.value;
-  inp.style.setProperty('--p', ((v - min) / (max - min)) * 100 + '%');
-  const pk = inp.closest('.tpick');
+const wakes = new Set(); let wakeRaf = 0;
+function initWakes(root = document) {
+  $$('.wake', root).forEach(w => {
+    if (w._bars) return;
+    const min = +w.dataset.min, max = +w.dataset.max;
+    const n = max - min <= 12 ? (max - min) * 4 + 1 : Math.min(61, max - min + 1);
+    w._n = n; w._vals = Array.from({ length: n }, (_, i) => min + (max - min) * i / (n - 1));
+    w.innerHTML = w._vals.map(v => `<i class="${Math.abs(v - Math.round(v)) < 1e-6 ? (Math.round(v) % 5 === 0 ? 'tick big' : 'tick') : ''}"></i>`).join('');
+    w._bars = [...w.children]; w._h = w._bars.map(() => 0); w._v = w._bars.map(() => 0);
+    paintWake(w);
+  });
+}
+function wakeValue(w) { return +w.dataset.value; }
+function setWake(w, v, fromUser) {
+  const min = +w.dataset.min, max = +w.dataset.max;
+  v = clamp(Math.round(v), min, max);
+  if (v === wakeValue(w)) return;
+  w.dataset.value = v; w.setAttribute('aria-valuenow', v);
+  paintWake(w);
+  if (fromUser) sfx('tick', v);
+  const pk = w.closest('.tpick');
   if (pk) { roll($('.tpick-val .roll', pk), pad(v)); LS.set('pick:' + pk.dataset.key, v); }
-  const q = inp.closest('#quick');
+  const q = w.closest('#quick');
   if (q) roll($('.q-val .roll', q), pad(v));
 }
-document.addEventListener('input', e => { if (e.target.matches('input.range')) onRange(e.target); });
+function paintWake(w) {
+  const v = wakeValue(w);
+  w._bars.forEach((b, i) => {
+    const bv = w._vals[i];
+    b.classList.toggle('on', bv <= v + 1e-6);
+    b.classList.toggle('cur', Math.abs(bv - v) < 1e-6);
+  });
+}
+function kickWake(w, x, speed) {
+  const r = w.getBoundingClientRect(), n = w._n;
+  const pos = clamp((x - r.left) / r.width, 0, 1) * (n - 1);
+  const amp = clamp(Math.abs(speed) * 0.9, 0.08, 1.1);
+  for (let i = Math.max(0, Math.floor(pos - 6)); i <= Math.min(n - 1, Math.ceil(pos + 6)); i++) {
+    const f = 1 - Math.abs(i - pos) / 6.5;
+    if (f > 0) w._v[i] += amp * f * 0.35;
+  }
+  wakes.add(w); if (!wakeRaf) wakeRaf = requestAnimationFrame(stepWakes);
+}
+function stepWakes() {
+  wakeRaf = 0;
+  wakes.forEach(w => {
+    let live = false;
+    for (let i = 0; i < w._n; i++) {
+      w._v[i] += -w._h[i] * 0.16; w._v[i] *= 0.78; w._h[i] += w._v[i];
+      if (Math.abs(w._h[i]) > 0.002 || Math.abs(w._v[i]) > 0.002) live = true; else { w._h[i] = 0; w._v[i] = 0; }
+      w._bars[i].style.setProperty('--k', (1 + Math.max(-0.4, w._h[i]) * 1.6).toFixed(3));
+    }
+    if (!live) wakes.delete(w);
+  });
+  if (wakes.size) wakeRaf = requestAnimationFrame(stepWakes);
+}
+let wdrag = null;
+document.addEventListener('pointerdown', e => {
+  const w = e.target.closest('.wake'); if (!w) return;
+  e.preventDefault(); unlockAudio();
+  try { w.setPointerCapture(e.pointerId); } catch {}
+  wdrag = { w, id: e.pointerId, x: e.clientX, t: performance.now() };
+  w.classList.add('drag');
+  const r = w.getBoundingClientRect(), min = +w.dataset.min, max = +w.dataset.max;
+  setWake(w, min + clamp((e.clientX - r.left) / r.width, 0, 1) * (max - min), true);
+  kickWake(w, e.clientX, 0.6);
+});
+document.addEventListener('pointermove', e => {
+  if (!wdrag || e.pointerId !== wdrag.id) return;
+  const { w } = wdrag, now = performance.now();
+  const speed = (e.clientX - wdrag.x) / Math.max(1, now - wdrag.t);
+  wdrag.x = e.clientX; wdrag.t = now;
+  const r = w.getBoundingClientRect(), min = +w.dataset.min, max = +w.dataset.max;
+  setWake(w, min + clamp((e.clientX - r.left) / r.width, 0, 1) * (max - min), true);
+  kickWake(w, e.clientX, speed);
+});
+const endWake = e => { if (wdrag && e.pointerId === wdrag.id) { wdrag.w.classList.remove('drag'); wdrag = null; } };
+document.addEventListener('pointerup', endWake); document.addEventListener('pointercancel', endWake);
+document.addEventListener('keydown', e => {
+  const w = e.target.closest?.('.wake'); if (!w) return;
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+  if (d) { e.preventDefault(); setWake(w, wakeValue(w) + d, true); const r = w.getBoundingClientRect(); kickWake(w, r.left + r.width * (wakeValue(w) - w.dataset.min) / (w.dataset.max - w.dataset.min), 0.5); }
+});
 {
   const m = clamp(LS.get('pick:own', 5), 1, 60);
   $('#quick').innerHTML = `<div class="q-row"><span class="q-lab">Nowy timer</span><span class="q-val"><span class="roll"></span><small>min</small></span><button class="q-tg" data-tg="sound"></button></div>
     ${rangeHTML(1, 60, m)}<button class="q-go" data-min>Włącz timer</button>`;
   roll($('#quick .q-val .roll'), pad(m));
+  initWakes($('#quick'));
 }
 
 // ── Tryb gotowania ────────────────────────────────────
@@ -625,6 +730,7 @@ function renderSteps(enter) {
       </footer>
     </div>`;
   ck.cards = $$('#stage .step');
+  initWakes($('#stage'));
   const st = $('#stage');
   st.classList.remove('anim'); place(0); st.offsetWidth; st.classList.add('anim');
   if (enter) { const c = ck.cards[ck.cur]; c.classList.add('enter'); }
@@ -663,8 +769,8 @@ function go(n) {
   const last = ck.cards.length - 1; n = clamp(n, 0, last);
   const st = $('#stage'); st.classList.add('anim');
   if (n === ck.cur) { place(0); return; }
-  ck.cur = n; place(0);
-  const c = ck.cards[n]; c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); c.scrollTop = 0;
+  ck.cur = n; place(0); sfx('step');
+  const c = ck.cards[n]; ck.cards.forEach(x => x.classList.remove('enter')); void c.offsetWidth; c.classList.add('enter'); c.scrollTop = 0;
   ck.state.step = Math.min(n, ck.r.steps.length - 1); saveCook();
   chrome();
   if (n === last) onFinish();
@@ -685,7 +791,7 @@ function chrome() {
 // Przeciąganie i stuknięcia na scenie
 let drag = null;
 inner.addEventListener('pointerdown', e => {
-  const st = e.target.closest('#stage'); if (!st || e.target.closest('button, a, textarea, input')) return;
+  const st = e.target.closest('#stage'); if (!st || e.target.closest('button, a, textarea, input, .wake')) return;
   drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, on: false, hist: [], id: e.pointerId };
 });
 addEventListener('pointermove', e => {
@@ -718,7 +824,7 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => { if (drag?.on) { $('#stage')?.classList.add('anim'); place(0); } drag = null; });
 addEventListener('keydown', e => {
-  if (!cookEl.classList.contains('open') || ck.mode !== 'steps' || e.target.closest('textarea, input')) return;
+  if (!cookEl.classList.contains('open') || ck.mode !== 'steps' || e.target.closest('textarea, input, .wake')) return;
   if (e.key === 'ArrowRight') go(ck.cur + 1);
   if (e.key === 'ArrowLeft') go(ck.cur - 1);
   if (e.key === 'Escape') closeCook(false);
@@ -734,9 +840,9 @@ inner.addEventListener('click', e => {
     roll($('#prep-count'), String(ck.state.checked.length));
     return;
   }
-  const go = e.target.closest('.tpick-go');
-  if (go) {
-    const pk = go.closest('.tpick'), m = +$('input', pk).value;
+  const goBtn = e.target.closest('.tpick-go');
+  if (goBtn) {
+    const pk = goBtn.closest('.tpick'), m = wakeValue($('.wake', pk));
     unlockAudio();
     startTimer({ key: pk.dataset.key, label: `${pk.dataset.label} · ${m} min`, ms: m * 60000 / scale() });
     return;

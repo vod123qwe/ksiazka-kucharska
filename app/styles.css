@@ -426,3 +426,28 @@ input.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(242
 .quick .q-tg { height: 40px; min-width: 40px; border-radius: 20px; justify-content: center; }
 .quick .q-go { height: 48px; min-width: 0; padding: 0; font-size: 16px; background: var(--ember); color: var(--night); }
 @media (max-width: 430px) { .quick > span:first-child { display: inline; } .quick { padding: 14px 16px 16px; } .quick button.q-go { padding: 0; } }
+
+/* ═══ v2.3: suwak z kreskami, licznik jak bęben ═══ */
+.wake { position: relative; display: flex; align-items: center; justify-content: space-between; height: 64px; margin: 8px 0 4px; padding: 0 2px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+.wake i { --k: 1; flex: none; width: 2px; height: 22px; border-radius: 2px; background: rgba(244, 234, 220, .22); transform: scaleY(var(--k)); transform-origin: 50% 50%; transition: background .25s var(--ease), height .3s var(--ease); }
+.wake i.tick { height: 30px; background: rgba(244, 234, 220, .34); }
+.wake i.big { height: 38px; }
+.wake i.on { background: var(--ember); }
+.wake i.tick.on { background: #F7A570; }
+.wake i.cur { width: 3px; height: 46px; background: var(--cream); box-shadow: 0 0 12px rgba(242, 137, 74, .7); }
+.wake.drag i.cur { background: #FFF6EA; }
+.wake:focus-visible { box-shadow: 0 0 0 3px rgba(242, 137, 74, .45); border-radius: 12px; }
+@media (max-width: 380px) { .wake i { width: 1.5px; } }
+
+/* Licznik: bęben z wygaszaniem krawędzi, sprężysty przeskok, przeniesienie po kolei */
+.roll { height: 1.15em; line-height: 1.15; vertical-align: -.22em; }
+.rd { height: 1.15em; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%); }
+.rd-col span { height: 1.15em; line-height: 1.15em; }
+.rd-col { transition: transform .62s cubic-bezier(.28, 1.42, .52, 1), filter .3s; }
+.rd.moving .rd-col { filter: blur(.5px); }
+.roll.bump { animation: bump .5s var(--spring); }
+@keyframes bump { 40% { transform: scale(1.06); } }
+.tv.urgent { color: var(--ember); animation: urgent 1s var(--ease) infinite; }
+.tp.done .tv.urgent { color: inherit; }
+@keyframes urgent { 0% { transform: scale(1); } 12% { transform: scale(1.1); } 40% { transform: scale(1); } }
+.tv { display: inline-block; transform-origin: 70% 50%; }

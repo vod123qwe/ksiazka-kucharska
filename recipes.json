@@ -1443,13 +1443,13 @@
     "time": "ok. 25 min",
     "difficulty": "łatwy",
     "portions": "4",
-    "description": "Szybki makaron na wieczór. Łosoś obsmażony na maśle, sos z bulionu, czosnku i cytryny, a na koniec zimne masło dla połysku. Cytryna przełamuje tłustość ryby i masła, a czosnek gotowany w bulionie łagodnieje.",
+    "description": "Makaron jak z krewetkami na maśle i czosnku, tylko z łososiem. Bez bulionu: sos robi się z masła, czosnku podsmażonego na maśle, wody z makaronu i cytryny. Cytryna przełamuje tłustość ryby i masła.",
     "quickIngredients": [
       "makaron",
       "łosoś",
-      "masło, oliwa",
+      "masło (ok. 110 g), oliwa",
       "czosnek",
-      "bulion",
+      "woda z makaronu, opcjonalnie białe wino",
       "cytryna",
       "mąka, sól, pieprz",
       "natka, chili, parmezan"
@@ -1462,7 +1462,8 @@
       "Rozgrzej tłuszcz",
       "Smaż pierwszą stronę",
       "Obróć i zdejmij",
-      "Zredukuj sos",
+      "Czosnek na maśle",
+      "Dolej płyn",
       "Łosoś wraca",
       "Dodaj makaron",
       "Zmontuj sos",
@@ -1473,7 +1474,7 @@
         "group": "Makaron",
         "items": [
           "250 g makaron (spaghetti, linguine albo tagliatelle)",
-          "sól do wody"
+          "sól do wody (porządnie, ta woda będzie bazą sosu)"
         ]
       },
       {
@@ -1483,16 +1484,18 @@
           "sól i pieprz",
           "mąka (do obtoczenia)",
           "2 łyżki oliwa",
-          "4 łyżki (ok. 55 g) masło"
+          "2 łyżki masło (do smażenia)"
         ]
       },
       {
         "group": "Sos",
         "items": [
-          "250 ml bulion drobiowy lub warzywny",
+          "4 łyżki (ok. 55 g) masło (do czosnku)",
           "6–8 ząbków czosnek",
+          "ok. szklanki woda z gotowania makaronu",
+          "100 ml białe wytrawne wino (opcjonalnie)",
           "1 cytryna (2 łyżki soku i skórka)",
-          "1–2 łyżki zimne masło"
+          "2 łyżki zimne masło"
         ]
       },
       {
@@ -1509,7 +1512,7 @@
       {
         "group": "Przygotowanie",
         "items": [
-          "Nastaw wodę na makaron. Duży garnek, dużo wody, porządnie posolonej. Sos zaczniesz robić, kiedy woda się zagotuje.",
+          "Nastaw wodę na makaron. Duży garnek, dużo wody, porządnie posolonej. Ta woda będzie potem bazą sosu.",
           "Przygotuj łososia. Osusz rybę ręcznikiem papierowym, oprósz solą i pieprzem, obtocz w mące i otrzep nadmiar.",
           "Czosnek i cytryna pod ręką. Drobno posiekaj czosnek. Zetrzyj skórkę z cytryny, potem wyciśnij 2 łyżki soku. Dalej idzie szybko, więc wszystko ma czekać na blacie."
         ]
@@ -1523,7 +1526,7 @@
       {
         "group": "Smażenie",
         "items": [
-          "Rozgrzej tłuszcz. Oliwa i masło na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
+          "Rozgrzej tłuszcz. Oliwa i 2 łyżki masła na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
           "Smaż pierwszą stronę. Połóż łososia na patelni i nie ruszaj go.",
           "Obróć i zdejmij. Obróć rybę, smaż drugą stronę, potem zdejmij ją na talerz. W środku ma być jeszcze surowa."
         ]
@@ -1531,15 +1534,16 @@
       {
         "group": "Sos",
         "items": [
-          "Zredukuj sos. Na tę samą patelnię wlej bulion i wrzuć czosnek. Zmniejsz ogień do średniego i gotuj, aż płyn wyraźnie zgęstnieje.",
+          "Czosnek na maśle. Zmniejsz ogień do małego. Wrzuć na patelnię 4 łyżki masła i czosnek. Mieszaj, aż czosnek zapachnie i ledwo się zezłoci.",
+          "Dolej płyn. Jeśli masz wino, wlej je i odparuj przez minutę. Potem dolej chochlę wody z garnka z makaronem i zagotuj. Ma powstać lekko mętny, maślany sos.",
           "Łosoś wraca. Włóż łososia z powrotem, łyżką porozrywaj go na kęsy i podgrzewaj tylko, aż dojdzie."
         ]
       },
       {
         "group": "Łączenie",
         "items": [
-          "Dodaj makaron. Odlej szklankę wody z makaronu. Odcedź makaron, przełóż go na patelnię i wymieszaj.",
-          "Zmontuj sos. Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny oraz trochę wody z makaronu. Mieszaj, aż sos będzie gładki i błyszczący. Jeśli chcesz, wmieszaj teraz garść szpinaku.",
+          "Dodaj makaron. Przełóż makaron szczypcami prosto z garnka na patelnię, razem z odrobiną wody, i wymieszaj. Zanim wylejesz wodę z garnka, odlej sobie jeszcze pół szklanki.",
+          "Zmontuj sos. Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny. Mieszaj energicznie, dolewając wodę z makaronu, aż sos będzie kremowy i oblepi makaron. Spróbuj i dosól. Jeśli chcesz, wmieszaj garść szpinaku.",
           "Podawaj od razu. Natka, szczypta chili, parmezan. Ten sos nie lubi czekać."
         ]
       }
@@ -1556,21 +1560,22 @@
     ],
     "secrets": [
       {
-        "title": "Kwas na tłuszcz",
-        "text": "Łosoś i masło to dwie warstwy tłustości. Cytryna je przełamuje, bez niej danie robi się ciężkie."
+        "title": "Woda z makaronu to sos",
+        "text": "Skrobia z wody łączy masło w kremowy sos zamiast tłustej kałuży. Odlewaj ją, zanim odcedzisz makaron."
       },
       {
         "title": "Ryba dochodzi na końcu",
         "text": "Porozrywany łosoś dochodzi w minutę. Dłużej w sosie i robi się suchy."
       },
       {
-        "title": "Zimne masło poza ogniem",
-        "text": "Wmieszane poza ogniem robi z wodnistego sosu kremową emulsję. Na ogniu by się rozwarstwiło."
+        "title": "Kwas na tłuszcz",
+        "text": "Łosoś i masło to dwie warstwy tłustości. Cytryna je przełamuje, bez niej danie robi się ciężkie."
       }
     ],
     "notes": [
       "Baza: Garlic Butter Salmon Pasta z Salt & Lavender, przeliczone na 4 porcje.",
-      "Zmiany względem oryginału: krótszy czas ryby w sosie, cytryna na koniec, zimne masło i woda z makaronu.",
+      "Wersja bez bulionu (14.12.2026), w stylu makaronu z krewetkami na maśle i czosnku: czosnek podsmażany na maśle, sos z wody z makaronu.",
+      "Jeśli zabraknie głębi smaku, następnym razem zamień część wody na pół szklanki bulionu.",
       "Komentujący oryginał polecają dorzucić garść młodego szpinaku."
     ],
     "v2": {
@@ -1579,7 +1584,9 @@
       },
       "equipment": [
         "duży garnek",
-        "duża patelnia"
+        "duża patelnia",
+        "chochla",
+        "szczypce"
       ],
       "ingredients": [
         {
@@ -1593,7 +1600,8 @@
           "id": "sol-woda",
           "group": "Makaron",
           "qty": "",
-          "name": "sól do wody"
+          "name": "sól do wody",
+          "note": "porządnie, ta woda będzie bazą sosu"
         },
         {
           "id": "losos",
@@ -1621,22 +1629,37 @@
           "name": "oliwa"
         },
         {
-          "id": "maslo",
+          "id": "maslo-smaz",
           "group": "Łosoś",
-          "qty": "4 łyżki (ok. 55 g)",
-          "name": "masło"
+          "qty": "2 łyżki",
+          "name": "masło",
+          "note": "do smażenia"
         },
         {
-          "id": "bulion",
+          "id": "maslo-sos",
           "group": "Sos",
-          "qty": "250 ml",
-          "name": "bulion drobiowy lub warzywny"
+          "qty": "4 łyżki (ok. 55 g)",
+          "name": "masło",
+          "note": "do czosnku"
         },
         {
           "id": "czosnek",
           "group": "Sos",
           "qty": "6–8 ząbków",
           "name": "czosnek"
+        },
+        {
+          "id": "woda",
+          "group": "Sos",
+          "qty": "ok. szklanki",
+          "name": "woda z gotowania makaronu"
+        },
+        {
+          "id": "wino",
+          "group": "Sos",
+          "qty": "100 ml",
+          "name": "białe wytrawne wino",
+          "note": "opcjonalnie"
         },
         {
           "id": "cytryna",
@@ -1648,7 +1671,7 @@
         {
           "id": "maslo-zimne",
           "group": "Sos",
-          "qty": "1–2 łyżki",
+          "qty": "2 łyżki",
           "name": "zimne masło"
         },
         {
@@ -1683,7 +1706,7 @@
         {
           "phase": "Przygotowanie",
           "title": "Nastaw wodę na makaron",
-          "text": "Duży garnek, dużo wody, porządnie posolonej. Sos zaczniesz robić, kiedy woda się zagotuje.",
+          "text": "Duży garnek, dużo wody, porządnie posolonej. Ta woda będzie potem bazą sosu.",
           "uses": [
             "sol-woda"
           ]
@@ -1718,10 +1741,6 @@
           "uses": [
             "makaron"
           ],
-          "tip": {
-            "title": "Minuta mniej",
-            "text": "Ustaw czas z opakowania minus minutę. Makaron dojdzie jeszcze w sosie."
-          },
           "timers": [
             {
               "label": "Makaron",
@@ -1732,15 +1751,19 @@
                 "hint": "czas z opakowania minus minuta"
               }
             }
-          ]
+          ],
+          "tip": {
+            "title": "Minuta mniej",
+            "text": "Ustaw czas z opakowania minus minutę. Makaron dojdzie jeszcze w sosie."
+          }
         },
         {
           "phase": "Smażenie",
           "title": "Rozgrzej tłuszcz",
-          "text": "Oliwa i masło na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
+          "text": "Oliwa i 2 łyżki masła na patelnię, średnio-mocny ogień. Poczekaj, aż masło przestanie się pienić.",
           "uses": [
             "oliwa",
-            "maslo"
+            "maslo-smaz"
           ]
         },
         {
@@ -1775,23 +1798,34 @@
         },
         {
           "phase": "Sos",
-          "title": "Zredukuj sos",
-          "text": "Na tę samą patelnię wlej bulion i wrzuć czosnek. Zmniejsz ogień do średniego i gotuj, aż płyn wyraźnie zgęstnieje.",
+          "title": "Czosnek na maśle",
+          "text": "Zmniejsz ogień do małego. Wrzuć na patelnię 4 łyżki masła i czosnek. Mieszaj, aż czosnek zapachnie i ledwo się zezłoci.",
           "uses": [
-            "bulion",
+            "maslo-sos",
             "czosnek"
           ],
           "timers": [
             {
-              "label": "Redukcja sosu",
-              "seconds": 120,
-              "min": true,
-              "more": 60
+              "label": "Czosnek na maśle",
+              "seconds": 60
             }
           ],
           "tip": {
-            "title": "Czosnek w bulionie",
-            "text": "Gotowany w płynie łagodnieje i się nie przypala, więc nawet 8 ząbków nie zagłuszy ryby."
+            "title": "Czosnek nie może się przypalić",
+            "text": "Przypalony robi się gorzki i psuje cały sos. Mały ogień i ciągłe mieszanie, lepiej za krótko niż za długo."
+          }
+        },
+        {
+          "phase": "Sos",
+          "title": "Dolej płyn",
+          "text": "Jeśli masz wino, wlej je i odparuj przez minutę. Potem dolej chochlę wody z garnka z makaronem i zagotuj. Ma powstać lekko mętny, maślany sos.",
+          "uses": [
+            "wino",
+            "woda"
+          ],
+          "tip": {
+            "title": "Woda z makaronu to sos",
+            "text": "Bez bulionu to skrobia z wody łączy masło w kremowy sos. Bez niej masło się rozwarstwi i będzie tłusto."
           }
         },
         {
@@ -1811,27 +1845,25 @@
         {
           "phase": "Łączenie",
           "title": "Dodaj makaron",
-          "text": "Odlej szklankę wody z makaronu. Odcedź makaron, przełóż go na patelnię i wymieszaj.",
+          "text": "Przełóż makaron szczypcami prosto z garnka na patelnię, razem z odrobiną wody, i wymieszaj. Zanim wylejesz wodę z garnka, odlej sobie jeszcze pół szklanki.",
           "uses": [
-            "makaron"
-          ],
-          "tip": {
-            "title": "Woda z makaronu",
-            "text": "Ma w sobie skrobię, która łączy sos z masłem i pomaga mu oblepić makaron."
-          }
+            "makaron",
+            "woda"
+          ]
         },
         {
           "phase": "Łączenie",
           "title": "Zmontuj sos",
-          "text": "Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny oraz trochę wody z makaronu. Mieszaj, aż sos będzie gładki i błyszczący. Jeśli chcesz, wmieszaj teraz garść szpinaku.",
+          "text": "Zdejmij patelnię z ognia. Dodaj zimne masło, sok i skórkę z cytryny. Mieszaj energicznie, dolewając wodę z makaronu, aż sos będzie kremowy i oblepi makaron. Spróbuj i dosól. Jeśli chcesz, wmieszaj garść szpinaku.",
           "uses": [
             "maslo-zimne",
             "cytryna",
+            "woda",
             "szpinak"
           ],
           "tip": {
-            "title": "Cytryna na koniec",
-            "text": "Sok dodany poza ogniem zostaje świeży i przełamuje tłustość ryby i masła. Gotowany traci świeżość."
+            "title": "Sos się rozwarstwia?",
+            "text": "Jeśli robi się tłusty, dolej łyżkę wody z makaronu i mieszaj szybko poza ogniem. Cytryna dodana na koniec zostaje świeża."
           }
         },
         {
