@@ -311,16 +311,6 @@ function bell(f, at, vol) {                     // miękki dzwonek: ton + cichy 
   tone(f, at, 1.1, vol, null, 0.006);
   tone(f * 2, at, 0.5, vol * 0.12, null, 0.006);
 }
-let noiseBuf = null;
-function swish(at, vol) {                       // szurnięcie: szum przez wąski filtr, który przesuwa się w górę
-  if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.3, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const src = actx.createBufferSource(); src.buffer = noiseBuf;
-  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
-  bp.frequency.setValueAtTime(500, at); bp.frequency.exponentialRampToValueAtTime(1500, at + 0.2);
-  const g = actx.createGain();
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
-  src.connect(bp).connect(g).connect(out()); src.start(at); src.stop(at + 0.26);
-}
 const DONE_TUNES = [[523, 659, 784], [587, 740, 880], [659, 523, 659], [440, 554, 659, 880]];
 let lastTick = 0;
 function sfx(kind, arg) {
@@ -333,8 +323,6 @@ function sfx(kind, arg) {
     tone(523, t, 0.32, 0.06, null, 0.02); tone(784, t + 0.1, 0.4, 0.05, null, 0.02);
   } else if (kind === 'ack') {                 // potwierdzenie albo usunięcie: łagodnie w dół
     tone(587, t, 0.22, 0.045, 392, 0.015);
-  } else if (kind === 'step') {                // zmiana kroku: lekkie szurnięcie kartki
-    swish(t, 0.035);
   } else if (kind === 'done') {                // koniec timera: melodia zależna od timera
     DONE_TUNES[(arg || 0) % DONE_TUNES.length].forEach((f, i) => bell(f, t + i * 0.22, 0.11));
   }
@@ -787,7 +775,7 @@ function go(n) {
   const last = ck.cards.length - 1; n = clamp(n, 0, last);
   const st = $('#stage'); st.classList.add('anim');
   if (n === ck.cur) { place(0); return; }
-  ck.cur = n; place(0); sfx('step');
+  ck.cur = n; place(0);
   const c = ck.cards[n]; ck.cards.forEach(x => x.classList.remove('enter')); void c.offsetWidth; c.classList.add('enter'); c.scrollTop = 0;
   ck.state.step = Math.min(n, ck.r.steps.length - 1); saveCook();
   chrome();
